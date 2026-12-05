@@ -56,11 +56,11 @@ export default function ContactsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold">אנשי קשר</h2>
+        <h2 className="ios-large">אנשי קשר</h2>
         <button
           onClick={() => setShowForm(true)}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-medium"
-          style={{ background: '#e24b4a' }}
+          style={{ background: '#e5484d' }}
         >
           <Plus size={16} />
           הוסף איש קשר
@@ -78,7 +78,7 @@ export default function ContactsPage() {
               style={{
                 background: filter === cat ? '#111' : 'white',
                 color: filter === cat ? 'white' : '#555',
-                borderColor: filter === cat ? '#111' : '#e5e5e0',
+                borderColor: filter === cat ? '#111' : '#e5e5ea',
               }}
             >
               {cat}
@@ -89,7 +89,7 @@ export default function ContactsPage() {
           <Search size={15} className="absolute top-2.5 right-3" style={{ color: '#aaa' }} />
           <input
             className="w-full pr-9 pl-3 py-2 rounded-lg border text-sm outline-none"
-            style={{ borderColor: '#e5e5e0' }}
+            style={{ borderColor: '#e5e5ea' }}
             placeholder="חיפוש..."
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -98,10 +98,10 @@ export default function ContactsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl overflow-hidden" style={{ border: '0.5px solid #e5e5e0', background: 'white' }}>
+      <div className="rounded-xl overflow-hidden" style={{ border: '0.5px solid #e5e5ea', background: 'white' }}>
         <table className="w-full text-sm">
           <thead>
-            <tr style={{ borderBottom: '0.5px solid #e5e5e0', background: '#fafaf8' }}>
+            <tr style={{ borderBottom: '0.5px solid #e5e5ea', background: '#f2f2f7' }}>
               {['שם', 'תפקיד / מקום', 'קטגוריה', 'טלפון', 'מייל', 'פעולות'].map(h => (
                 <th key={h} className="px-4 py-3 text-right font-semibold text-xs" style={{ color: '#888' }}>{h}</th>
               ))}
@@ -115,7 +115,7 @@ export default function ContactsPage() {
                   {[c.role, c.company].filter(Boolean).join(' · ')}
                 </td>
                 <td className="px-4 py-3">
-                  <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: '#f7f7f5', color: '#666' }}>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: '#f2f2f7', color: '#666' }}>
                     {c.category}
                   </span>
                 </td>
@@ -146,7 +146,7 @@ export default function ContactsPage() {
                     )}
                     <button onClick={() => handleDelete(c.id)} title="מחק"
                       className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:opacity-80"
-                      style={{ background: '#fde8e8', color: '#e24b4a' }}>
+                      style={{ background: '#fde8e8', color: '#e5484d' }}>
                       <X size={14} />
                     </button>
                   </div>
@@ -165,7 +165,7 @@ export default function ContactsPage() {
       {/* Add contact modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
-          <div className="w-full max-w-md rounded-2xl p-6" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+          <div className="w-full max-w-md rounded-2xl p-6" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold">הוספת איש קשר</h3>
               <button onClick={() => setShowForm(false)} className="p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
@@ -210,10 +210,10 @@ export default function ContactsPage() {
                 <textarea className={inp} rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
               </div>
               <div className="flex gap-3 pt-2">
-                <button onClick={handleSave} disabled={saving || !form.name} className="flex-1 py-2.5 rounded-lg text-white font-medium text-sm disabled:opacity-60" style={{ background: '#e24b4a' }}>
+                <button onClick={handleSave} disabled={saving || !form.name} className="flex-1 py-2.5 rounded-lg text-white font-medium text-sm disabled:opacity-60" style={{ background: '#e5484d' }}>
                   {saving ? 'שומר...' : 'שמור'}
                 </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5e0', color: '#666' }}>ביטול</button>
+                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5ea', color: '#666' }}>ביטול</button>
               </div>
             </div>
           </div>
@@ -223,4 +223,4 @@ export default function ContactsPage() {
   )
 }
 
-const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e24b4a]'
+const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e5484d]'
