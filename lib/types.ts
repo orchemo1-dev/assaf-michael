@@ -1,4 +1,4 @@
-export type EventType = 'gig' | 'studio' | 'meeting' | 'other'
+export type EventType = 'gig' | 'release' | 'studio' | 'meeting' | 'other'
 export type PaymentStatus = 'closing' | 'unpaid' | 'advance' | 'done'
 export type TaskStatus = 'open' | 'in_progress' | 'done'
 
