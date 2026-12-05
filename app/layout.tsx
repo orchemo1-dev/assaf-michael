@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'default',
+    'theme-color': '#f2f2f7',
     'apple-mobile-web-app-title': 'Assaf Michael',
   },
 }
@@ -35,8 +36,7 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl" className={heebo.variable}>
       <body
-        className="min-h-screen bg-[#f7f7f5]"
-        style={{ fontFamily: 'var(--font-heebo), Arial, sans-serif' }}
+        className="min-h-screen"
       >
         {children}
       </body>
