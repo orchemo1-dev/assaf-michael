@@ -24,7 +24,6 @@ const CAT: Record<string, { label: string; color: string; icon: string }> = {
 const ils = (n: number) => '₪' + Math.round(n || 0).toLocaleString('he-IL')
 const money = (n: number, c?: string) => (c && c !== 'ILS' ? (CUR[c] || c) + Math.round(n || 0).toLocaleString('he-IL') : ils(n))
 const d = (s?: string) => (s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '')
-const COMMISSION = 0.3
 
 export default function ToursPage() {
   const [loading, setLoading] = useState(true)
@@ -85,7 +84,6 @@ export default function ToursPage() {
         const inc = tg.reduce((s, g) => s + Number(g.price || 0), 0)
         const ex = tx.reduce((s, e) => s + e.mine, 0)
         const net = inc - ex
-        const com = Math.max(0, net) * COMMISSION
         const isOpen = open === t.id
         return (
           <section key={t.id} className="mt-5">
@@ -99,8 +97,8 @@ export default function ToursPage() {
                   </div>
                 </div>
                 <div className="text-left shrink-0">
-                  <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>נשאר לך</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--accent)' }}>{ils(net - com)}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>רווח מהטור</div>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--accent)' }}>{ils(net)}</div>
                 </div>
               </div>
             </button>
@@ -176,10 +174,10 @@ export default function ToursPage() {
 
                 <div className="ios-section">סיכום</div>
                 <div className="mx-4 mb-3" style={{ background: 'var(--bg-page)', borderRadius: 14, overflow: 'hidden' }}>
-                  {[['הכנסות', ils(inc)], ['הוצאות', '−' + ils(ex)], ['רווח נטו', ils(net)], ['לסוכנות (30%)', '−' + ils(com)]].map(([k, v]) => (
+                  {[['הכנסות', ils(inc)], ['הוצאות', '−' + ils(ex)]].map(([k, v]) => (
                     <div key={k} className="ios-row" style={{ minHeight: 44 }}><span className="flex-1" style={{ fontSize: 16 }}>{k}</span><span style={{ fontSize: 16 }}>{v}</span></div>
                   ))}
-                  <div className="ios-row" style={{ minHeight: 48 }}><span className="flex-1" style={{ fontSize: 17, fontWeight: 600 }}>נשאר לך</span><span style={{ fontSize: 17, fontWeight: 700, color: 'var(--accent)' }}>{ils(net - com)}</span></div>
+                  <div className="ios-row" style={{ minHeight: 48 }}><span className="flex-1" style={{ fontSize: 17, fontWeight: 600 }}>רווח מהטור</span><span style={{ fontSize: 17, fontWeight: 700, color: 'var(--accent)' }}>{ils(net)}</span></div>
                 </div>
               </div>
             )}
