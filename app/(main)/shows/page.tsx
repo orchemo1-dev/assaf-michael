@@ -9,13 +9,13 @@ const today = new Date().toISOString().slice(0, 10)
 
 // Visual config per payment status
 const S: Record<PaymentStatus, { bar: string; bg: string; border: string; text: string; actionBg: string; actionText: string; label: string; urgency: number }> = {
-  unpaid:  { bar: '#e24b4a', bg: '#fff8f8',  border: '#fcd5d5', text: '#e24b4a', actionBg: '#fde8e8', actionText: '#9b1c1c', label: 'לא שולם',       urgency: 3 },
+  unpaid:  { bar: '#e5484d', bg: '#fff8f8',  border: '#fcd5d5', text: '#e5484d', actionBg: '#fde8e8', actionText: '#9b1c1c', label: 'לא שולם',       urgency: 3 },
   advance: { bar: '#f0a732', bg: '#fffdf5',  border: '#fce8b0', text: '#f0a732', actionBg: '#fef3c7', actionText: '#633806', label: 'מקדמה עברה',    urgency: 2 },
   closing: { bar: '#7c6ff7', bg: '#f8f7ff',  border: '#e0defe', text: '#7c6ff7', actionBg: '#eeedfe', actionText: '#3c3489', label: 'בתהליך סגירה', urgency: 1 },
   done:    { bar: '#52a918', bg: '#f8fff4',  border: '#d4edbe', text: '#52a918', actionBg: '#eaf3de', actionText: '#27500a', label: 'הכל בוצע',      urgency: 0 },
 }
 
-const FALLBACK = { bar: '#ccc', bg: 'white', border: '#e5e5e0', text: '#888', actionBg: '#f0f0ee', actionText: '#555', label: '—', urgency: -1 }
+const FALLBACK = { bar: '#ccc', bg: 'white', border: '#e5e5ea', text: '#888', actionBg: '#f0f0ee', actionText: '#555', label: '—', urgency: -1 }
 
 function getS(status?: PaymentStatus | null) {
   return status ? S[status] : FALLBACK
@@ -57,7 +57,7 @@ export default function ShowsPage() {
 
   return (
     <div>
-      <h2 className="text-xl font-bold mb-5">הופעות</h2>
+      <h2 className="ios-large mb-5">הופעות</h2>
 
       {/* Tabs */}
       <div className="flex gap-1 p-1 rounded-xl mb-5 w-fit" style={{ background: '#f0f0ee' }}>
@@ -168,7 +168,7 @@ export default function ShowsPage() {
                         className="px-1.5 py-0.5 rounded-full text-[10px] font-medium"
                         style={{
                           background: daysUntil <= 7 ? '#fde8e8' : '#f0f0ee',
-                          color: daysUntil <= 7 ? '#e24b4a' : '#888',
+                          color: daysUntil <= 7 ? '#e5484d' : '#888',
                         }}
                       >
                         {daysUntil === 0 ? 'היום' : daysUntil === 1 ? 'מחר' : `בעוד ${daysUntil} ימים`}
@@ -228,7 +228,7 @@ export default function ShowsPage() {
           )
         })}
         {current.length === 0 && (
-          <div className="py-16 text-center rounded-xl" style={{ color: '#aaa', background: 'white', border: '0.5px solid #e5e5e0' }}>
+          <div className="py-16 text-center rounded-xl" style={{ color: '#aaa', background: 'white', border: '0.5px solid #e5e5ea' }}>
             {tab === 'upcoming' ? 'אין הופעות קרובות' : 'אין היסטוריה'}
           </div>
         )}
@@ -245,7 +245,7 @@ export default function ShowsPage() {
               const avg       = yrGigs.length ? Math.round(total / yrGigs.length) : 0
               const avgRating = yrGigs.length ? (yrGigs.reduce((s, g) => s + (g.rating ?? 0), 0) / yrGigs.length).toFixed(1) : '—'
               return (
-                <div key={yr} className="rounded-xl p-4" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+                <div key={yr} className="rounded-xl p-4" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
                   <p className="font-bold text-lg mb-3">{yr}</p>
                   <div className="flex flex-col gap-1.5 text-sm">
                     <div className="flex justify-between"><span style={{ color: '#888' }}>הופעות</span><span className="font-medium">{yrGigs.length}</span></div>
@@ -268,12 +268,12 @@ function StatusSumCard({ status, count, amount, label, sub }: {
 }) {
   const st = S[status]
   return (
-    <div className="rounded-xl p-3" style={{ background: count > 0 ? st.bg : 'white', border: `1px solid ${count > 0 ? st.border : '#e5e5e0'}` }}>
+    <div className="rounded-xl p-3" style={{ background: count > 0 ? st.bg : 'white', border: `1px solid ${count > 0 ? st.border : '#e5e5ea'}` }}>
       <div className="flex items-center justify-between mb-1">
         <p className="text-xs font-medium" style={{ color: count > 0 ? st.actionText : '#aaa' }}>{label}</p>
         <span
           className="text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full"
-          style={{ background: count > 0 ? st.bar : '#e5e5e0', color: 'white' }}
+          style={{ background: count > 0 ? st.bar : '#e5e5ea', color: 'white' }}
         >
           {count}
         </span>
