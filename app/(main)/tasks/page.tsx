@@ -131,11 +131,11 @@ export default function TasksPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold">משימות</h2>
+        <h2 className="ios-large">משימות</h2>
         <button
           onClick={openAdd}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-medium"
-          style={{ background: '#e24b4a' }}
+          style={{ background: '#e5484d' }}
         >
           <Plus size={16} />
           משימה חדשה
@@ -147,7 +147,7 @@ export default function TasksPage() {
         <button
           onClick={() => setFilter(null)}
           className="px-3 py-1 rounded-full text-sm font-medium border transition-colors"
-          style={{ background: !filter ? '#111' : 'white', color: !filter ? 'white' : '#555', borderColor: !filter ? '#111' : '#e5e5e0' }}
+          style={{ background: !filter ? '#111' : 'white', color: !filter ? 'white' : '#555', borderColor: !filter ? '#111' : '#e5e5ea' }}
         >
           הכל
         </button>
@@ -159,7 +159,7 @@ export default function TasksPage() {
             style={{
               background: filter === cat ? CAT_COLORS[cat]?.bg : 'white',
               color: filter === cat ? CAT_COLORS[cat]?.text : '#555',
-              borderColor: filter === cat ? CAT_COLORS[cat]?.bg : '#e5e5e0',
+              borderColor: filter === cat ? CAT_COLORS[cat]?.bg : '#e5e5ea',
             }}
           >
             {cat}
@@ -177,7 +177,7 @@ export default function TasksPage() {
                 <h3 className="font-semibold text-sm" style={{ color: '#444' }}>{label}</h3>
                 <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: '#f0f0ee', color: '#888' }}>{col.length}</span>
               </div>
-              <div className="flex flex-col gap-2 min-h-[120px] rounded-xl p-2" style={{ background: '#f7f7f5', border: '0.5px solid #e5e5e0' }}>
+              <div className="flex flex-col gap-2 min-h-[120px] rounded-xl p-2" style={{ background: '#f2f2f7', border: '0.5px solid #e5e5ea' }}>
                 {col.map(task => {
                   const { text, items } = parseDesc(task.description ?? '')
                   const doneCount = items.filter(it => it.startsWith('[x]')).length
@@ -188,7 +188,7 @@ export default function TasksPage() {
                       onDragStart={() => setDragging(task.id)}
                       onDragEnd={() => setDragging(null)}
                       className="rounded-lg p-3 cursor-grab active:cursor-grabbing"
-                      style={{ background: 'white', border: '0.5px solid #e5e5e0', opacity: dragging === task.id ? 0.5 : 1 }}
+                      style={{ background: 'white', border: '0.5px solid #e5e5ea', opacity: dragging === task.id ? 0.5 : 1 }}
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <p className="text-sm font-medium leading-snug">{task.title}</p>
@@ -236,7 +236,7 @@ export default function TasksPage() {
                             key={c.status}
                             onClick={() => handleStatusChange(task.id, c.status)}
                             className="text-[10px] px-1.5 py-0.5 rounded border"
-                            style={{ borderColor: '#e5e5e0', color: '#888' }}
+                            style={{ borderColor: '#e5e5ea', color: '#888' }}
                           >
                             → {c.label}
                           </button>
@@ -254,7 +254,7 @@ export default function TasksPage() {
       {/* Add / Edit task modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
-          <div className="w-full max-w-md rounded-2xl p-6 overflow-y-auto max-h-[90vh]" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+          <div className="w-full max-w-md rounded-2xl p-6 overflow-y-auto max-h-[90vh]" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold">{editTask ? 'עריכת משימה' : 'משימה חדשה'}</h3>
               <button onClick={() => setShowForm(false)} className="p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
@@ -311,7 +311,7 @@ export default function TasksPage() {
                     type="button"
                     onClick={addCheckItem}
                     className="px-3 py-2 rounded-lg text-white text-sm font-medium shrink-0"
-                    style={{ background: '#e24b4a' }}
+                    style={{ background: '#e5484d' }}
                   >
                     +
                   </button>
@@ -335,11 +335,11 @@ export default function TasksPage() {
                   onClick={handleSave}
                   disabled={saving || !form.title}
                   className="flex-1 py-2.5 rounded-lg text-white font-medium text-sm disabled:opacity-60"
-                  style={{ background: '#e24b4a' }}
+                  style={{ background: '#e5484d' }}
                 >
                   {saving ? 'שומר...' : 'שמור'}
                 </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5e0', color: '#666' }}>ביטול</button>
+                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5ea', color: '#666' }}>ביטול</button>
               </div>
             </div>
           </div>
@@ -349,4 +349,4 @@ export default function TasksPage() {
   )
 }
 
-const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e24b4a]'
+const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e5484d]'
