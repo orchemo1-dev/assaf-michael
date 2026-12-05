@@ -11,7 +11,7 @@ const STATUS_MAP: Record<PaymentStatus, { label: string; bg: string; text: strin
 
 const DOT_COLOR: Record<PaymentStatus, string> = {
   closing: '#7c6ff7',
-  unpaid:  '#e24b4a',
+  unpaid:  '#e5484d',
   advance: '#f0a732',
   done:    '#52a918',
 }

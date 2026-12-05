@@ -1,70 +1,53 @@
 'use client'
 
-import { useEffect } from 'react'
-import { X } from 'tabler-icons-react'
+import { useEffect, useState } from 'react'
 
 interface Props {
   children: React.ReactNode
   onClose: () => void
   title?: string
   wide?: boolean
+  /** optional action on the left side of the header (e.g. "עריכה" / "שמירה") */
+  action?: { label: string; onClick: () => void; disabled?: boolean; bold?: boolean }
+  closeLabel?: string
+  grouped?: boolean
 }
 
-export default function BottomSheet({ children, onClose, title, wide }: Props) {
-  // Lock body scroll
+export default function BottomSheet({ children, onClose, title, action, closeLabel = 'סגירה', grouped }: Props) {
+  const [shown, setShown] = useState(false)
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
+    const t = requestAnimationFrame(() => setShown(true))
+    return () => { document.body.style.overflow = ''; cancelAnimationFrame(t) }
   }, [])
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center"
-      style={{ background: 'rgba(0,0,0,0.4)' }}
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-end justify-center" onClick={onClose}
+      style={{ background: shown ? 'rgba(0,0,0,0.32)' : 'rgba(0,0,0,0)', transition: 'background .25s' }}>
       <div
-        className={`
-          w-full rounded-t-2xl md:rounded-2xl overflow-hidden
-          md:max-h-[90vh]
-          ${wide ? 'md:max-w-2xl' : 'md:max-w-md'}
-        `}
-        style={{ background: 'white', maxHeight: '92vh' }}
+        className="w-full max-w-xl flex flex-col"
+        style={{
+          background: grouped ? 'var(--bg-page)' : 'var(--bg-card)',
+          borderRadius: '14px 14px 0 0',
+          height: 'calc(100dvh - 48px)',
+          transform: shown ? 'none' : 'translateY(100%)',
+          transition: 'transform .38s cubic-bezier(.32,.72,0,1)',
+        }}
         onClick={e => e.stopPropagation()}
+        role="dialog"
+        aria-label={title}
       >
-        {/* Handle bar (mobile) */}
-        <div className="md:hidden flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full" style={{ background: '#e0e0e0' }} />
+        <div className="flex justify-center pt-1.5"><div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--text-muted)' }} /></div>
+        <div className="flex items-center justify-between px-4 pt-2.5 pb-2" style={{ fontSize: 17 }}>
+          <button onClick={onClose} style={{ color: 'var(--accent)' }}>{closeLabel}</button>
+          <span className="font-semibold truncate px-2">{title}</span>
+          {action
+            ? <button onClick={action.onClick} disabled={action.disabled}
+                style={{ color: 'var(--accent)', fontWeight: action.bold ? 600 : 400, opacity: action.disabled ? 0.4 : 1 }}>{action.label}</button>
+            : <span style={{ width: 40 }} />}
         </div>
-
-        {/* Header */}
-        {title && (
-          <div className="flex items-center justify-between px-5 py-3.5 border-b" style={{ borderColor: '#f0f0ee' }}>
-            <h3 className="font-bold text-base">{title}</h3>
-            <button
-              onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
-              style={{ background: '#f7f7f5', color: '#666' }}
-            >
-              <X size={16} />
-            </button>
-          </div>
-        )}
-
-        {/* Content */}
-        <div className="overflow-y-auto" style={{ maxHeight: title ? 'calc(92vh - 60px)' : '92vh' }}>
-          {!title && (
-            <div className="flex items-center justify-end px-5 pt-4 pb-0">
-              <button
-                onClick={onClose}
-                className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
-                style={{ background: '#f7f7f5', color: '#666' }}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          )}
-          <div className="px-5 pb-8 pt-3">{children}</div>
+        <div className="overflow-y-auto flex-1" style={{ paddingBottom: 'calc(32px + env(safe-area-inset-bottom))' }}>
+          <div className={grouped ? '' : 'px-4 pt-2'}>{children}</div>
         </div>
       </div>
     </div>

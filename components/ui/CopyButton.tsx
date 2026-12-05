@@ -18,7 +18,7 @@ export default function CopyButton({ text, label = 'העתק' }: { text: string;
       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors"
       style={{
         background: copied ? '#eaf3de' : 'white',
-        borderColor: copied ? '#52a918' : '#e5e5e0',
+        borderColor: copied ? '#52a918' : '#e5e5ea',
         color: copied ? '#27500a' : '#666',
       }}
     >
