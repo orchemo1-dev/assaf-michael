@@ -22,7 +22,7 @@ const TYPE_META: Record<string, { icon: React.ElementType; color: string; bg: st
   idea:       { icon: Bulb,      color: '#ba7517', bg: '#fef3c7' },
   link:       { icon: Link,      color: '#0284c7', bg: '#e0f2fe' },
   photo:      { icon: Photo,     color: '#639922', bg: '#f0fdf4' },
-  my_content: { icon: Star,      color: '#e24b4a', bg: '#fde8e8' },
+  my_content: { icon: Star,      color: '#e5484d', bg: '#fde8e8' },
 }
 
 const EMPTY_FORM = { type: 'reference', title: '', description: '', url: '' }
@@ -81,11 +81,11 @@ export default function MarketingPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold">מרקטינג</h2>
+        <h2 className="ios-large">מרקטינג</h2>
         <button
           onClick={openAdd}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-medium"
-          style={{ background: '#e24b4a' }}
+          style={{ background: '#e5484d' }}
         >
           <Plus size={16} />
           הוסף פריט
@@ -102,7 +102,7 @@ export default function MarketingPage() {
             style={{
               background: filter === t.value ? '#111' : 'white',
               color: filter === t.value ? 'white' : '#555',
-              borderColor: filter === t.value ? '#111' : '#e5e5e0',
+              borderColor: filter === t.value ? '#111' : '#e5e5ea',
             }}
           >
             {t.label}
@@ -119,7 +119,7 @@ export default function MarketingPage() {
             <div
               key={item.id}
               className="rounded-xl p-4 flex flex-col gap-2"
-              style={{ background: 'white', border: '0.5px solid #e5e5e0' }}
+              style={{ background: 'white', border: '0.5px solid #e5e5ea' }}
             >
               <div className="flex items-start justify-between">
                 <div
@@ -175,7 +175,7 @@ export default function MarketingPage() {
       {/* Add form modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
-          <div className="w-full max-w-md rounded-2xl p-6" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+          <div className="w-full max-w-md rounded-2xl p-6" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold">{editItem ? 'עריכת פריט' : 'הוספת פריט מרקטינג'}</h3>
               <button onClick={() => setShowForm(false)} className="p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
@@ -200,10 +200,10 @@ export default function MarketingPage() {
                 <input className={inp} value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))} style={{ direction: 'ltr' }} placeholder="https://" />
               </div>
               <div className="flex gap-3 pt-2">
-                <button onClick={handleSave} disabled={saving || !form.title} className="flex-1 py-2.5 rounded-lg text-white font-medium text-sm disabled:opacity-60" style={{ background: '#e24b4a' }}>
+                <button onClick={handleSave} disabled={saving || !form.title} className="flex-1 py-2.5 rounded-lg text-white font-medium text-sm disabled:opacity-60" style={{ background: '#e5484d' }}>
                   {saving ? 'שומר...' : 'שמור'}
                 </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5e0', color: '#666' }}>ביטול</button>
+                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5ea', color: '#666' }}>ביטול</button>
               </div>
             </div>
           </div>
@@ -213,4 +213,4 @@ export default function MarketingPage() {
   )
 }
 
-const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e24b4a]'
+const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e5484d]'
