@@ -54,7 +54,7 @@ export default function EpkPage() {
 
   return (
     <div>
-      <h2 className="text-xl font-bold mb-6">EPK – Electronic Press Kit</h2>
+      <h2 className="ios-large mb-6">פרס קיט</h2>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sidebar */}
@@ -81,7 +81,7 @@ export default function EpkPage() {
             {editing === 'rider' ? (
               <div className="flex flex-col gap-2">
                 <textarea className={inp} rows={3} value={editVal} onChange={e => setEditVal(e.target.value)} />
-                <button onClick={() => handleSaveField('rider')} className="px-3 py-1.5 rounded-lg text-white text-sm" style={{ background: '#e24b4a' }}>שמור</button>
+                <button onClick={() => handleSaveField('rider')} className="px-3 py-1.5 rounded-lg text-white text-sm" style={{ background: '#e5484d' }}>שמור</button>
               </div>
             ) : (
               <div>
@@ -122,8 +122,8 @@ export default function EpkPage() {
               <div className="flex flex-col gap-2">
                 <textarea className={inp} rows={5} value={editVal} onChange={e => setEditVal(e.target.value)} />
                 <div className="flex gap-2">
-                  <button onClick={() => handleSaveField('bio_en')} className="px-3 py-1.5 rounded-lg text-white text-sm" style={{ background: '#e24b4a' }}>שמור</button>
-                  <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5e0', color: '#666' }}>ביטול</button>
+                  <button onClick={() => handleSaveField('bio_en')} className="px-3 py-1.5 rounded-lg text-white text-sm" style={{ background: '#e5484d' }}>שמור</button>
+                  <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5ea', color: '#666' }}>ביטול</button>
                 </div>
               </div>
             ) : (
@@ -138,7 +138,7 @@ export default function EpkPage() {
           <Card title="תמיכה מאמנים" action={<CopyButton text={data.supported_by} label="העתק הכל" />}>
             <div className="flex flex-wrap gap-1.5">
               {supported.map(a => (
-                <span key={a} className="px-2.5 py-1 rounded-full text-xs font-medium border" style={{ background: '#f7f7f5', color: '#555', borderColor: '#e5e5e0' }}>
+                <span key={a} className="px-2.5 py-1 rounded-full text-xs font-medium border" style={{ background: '#f2f2f7', color: '#555', borderColor: '#e5e5ea' }}>
                   {a.trim()}
                 </span>
               ))}
@@ -147,8 +147,8 @@ export default function EpkPage() {
               <div className="flex flex-col gap-2 mt-3">
                 <textarea className={inp} rows={3} value={editVal} onChange={e => setEditVal(e.target.value)} />
                 <div className="flex gap-2">
-                  <button onClick={() => handleSaveField('supported_by')} className="px-3 py-1.5 rounded-lg text-white text-sm" style={{ background: '#e24b4a' }}>שמור</button>
-                  <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5e0', color: '#666' }}>ביטול</button>
+                  <button onClick={() => handleSaveField('supported_by')} className="px-3 py-1.5 rounded-lg text-white text-sm" style={{ background: '#e5484d' }}>שמור</button>
+                  <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5ea', color: '#666' }}>ביטול</button>
                 </div>
               </div>
             ) : (
@@ -163,7 +163,7 @@ export default function EpkPage() {
 
 function Card({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="rounded-xl p-4" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+    <div className="rounded-xl p-4" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-sm">{title}</h3>
         {action}
@@ -185,7 +185,7 @@ function StatRow({
       <div className="flex items-center gap-2">
         <span className="text-xs shrink-0" style={{ color: '#888' }}>{label}:</span>
         <input className="flex-1 px-2 py-1 rounded border text-xs" value={editVal} onChange={e => onEditValChange(e.target.value)} />
-        <button onClick={onSave} className="px-2 py-0.5 rounded text-white text-xs" style={{ background: '#e24b4a' }}>✓</button>
+        <button onClick={onSave} className="px-2 py-0.5 rounded text-white text-xs" style={{ background: '#e5484d' }}>✓</button>
       </div>
     )
   }
@@ -200,4 +200,4 @@ function StatRow({
   )
 }
 
-const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e24b4a]'
+const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e5484d]'
