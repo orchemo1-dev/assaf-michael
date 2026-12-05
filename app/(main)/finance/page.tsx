@@ -71,11 +71,14 @@ export default function FinancePage() {
 
   return (
     <div>
+      <h1 className="ios-large">כסף</h1>
       {/* Month nav */}
-      <div className="flex items-center gap-3 mb-6">
-        <button onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-gray-100"><ChevronRight size={18} /></button>
-        <h2 className="text-xl font-bold min-w-[180px] text-center">{MONTHS_HE[month]} {year}</h2>
-        <button onClick={nextMonth} className="p-1.5 rounded-lg hover:bg-gray-100"><ChevronLeft size={18} /></button>
+      <div className="flex items-center justify-between mb-5 mt-1">
+        <span style={{ fontSize: 17, color: 'var(--text-secondary)' }}>{MONTHS_HE[month]} {year}</span>
+        <div className="flex items-center" style={{ color: 'var(--accent)' }}>
+          <button onClick={prevMonth} aria-label="חודש קודם" className="w-9 h-9 grid place-items-center"><ChevronRight size={22} /></button>
+          <button onClick={nextMonth} aria-label="חודש הבא" className="w-9 h-9 grid place-items-center"><ChevronLeft size={22} /></button>
+        </div>
       </div>
 
       {/* KPI cards */}
@@ -87,7 +90,7 @@ export default function FinancePage() {
       </div>
 
       {/* Chart */}
-      <div className="rounded-xl p-5 mb-6" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+      <div className="rounded-xl p-5 mb-6" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
         <h3 className="font-semibold mb-4">הכנסות חודשיות – {year}</h3>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData} barGap={2}>
@@ -105,7 +108,7 @@ export default function FinancePage() {
       {/* Breakdown row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         {/* By venue */}
-        <div className="rounded-xl p-5" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+        <div className="rounded-xl p-5" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
           <h3 className="font-semibold mb-3 text-sm">הכנסה לפי מקום</h3>
           {Object.keys(venueMap).length === 0 ? (
             <p className="text-sm" style={{ color: '#aaa' }}>אין נתונים</p>
@@ -114,7 +117,7 @@ export default function FinancePage() {
               {Object.entries(venueMap).sort((a, b) => b[1] - a[1]).map(([venue, amount]) => (
                 <div key={venue} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full" style={{ background: '#e24b4a' }} />
+                    <span className="w-2 h-2 rounded-full" style={{ background: '#e5484d' }} />
                     <span>{venue}</span>
                   </div>
                   <span className="font-semibold">₪{amount.toLocaleString()}</span>
@@ -125,7 +128,7 @@ export default function FinancePage() {
         </div>
 
         {/* Status breakdown */}
-        <div className="rounded-xl p-5" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+        <div className="rounded-xl p-5" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
           <h3 className="font-semibold mb-3 text-sm">סטטוס תשלומים</h3>
           <div className="flex flex-col gap-2">
             {(Object.entries(statusCounts) as [PaymentStatus, number][]).map(([status, count]) => (
@@ -150,13 +153,13 @@ export default function FinancePage() {
       </div>
 
       {/* Gigs table */}
-      <div className="rounded-xl overflow-hidden" style={{ border: '0.5px solid #e5e5e0', background: 'white' }}>
+      <div className="rounded-xl overflow-hidden" style={{ border: '0.5px solid #e5e5ea', background: 'white' }}>
         <div className="px-5 py-3 border-b" style={{ borderColor: '#f0f0ee' }}>
           <h3 className="font-semibold text-sm">פירוט גיגים – {MONTHS_HE[month]}</h3>
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr style={{ background: '#fafaf8', borderBottom: '0.5px solid #e5e5e0' }}>
+            <tr style={{ background: '#f2f2f7', borderBottom: '0.5px solid #e5e5ea' }}>
               {['תאריך', 'מקום', 'מחיר', 'מקדמה', 'יתרה', 'סטטוס', 'התקדמות'].map(h => (
                 <th key={h} className="px-4 py-2.5 text-right text-xs font-semibold" style={{ color: '#888' }}>{h}</th>
               ))}
@@ -199,7 +202,7 @@ export default function FinancePage() {
 
 function KpiCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color: string }) {
   return (
-    <div className="rounded-xl p-4" style={{ background: 'white', border: '0.5px solid #e5e5e0' }}>
+    <div className="rounded-xl p-4" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
       <p className="text-xs mb-1" style={{ color: '#888' }}>{label}</p>
       <p className="text-2xl font-bold" style={{ color }}>{value}</p>
       {sub && <p className="text-xs mt-0.5" style={{ color: '#aaa' }}>{sub}</p>}
