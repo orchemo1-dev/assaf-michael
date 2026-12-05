@@ -27,15 +27,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: '#f7f7f5' }}>
+    <div className="min-h-screen flex items-center justify-center" style={{ background: '#f2f2f7' }}>
       <div
         className="w-full max-w-sm rounded-2xl p-8"
-        style={{ background: 'white', border: '0.5px solid #e5e5e0' }}
+        style={{ background: 'white', border: '0.5px solid #e5e5ea' }}
       >
         {/* Logo */}
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold tracking-wide">
-            ASSAF <span style={{ color: '#e24b4a' }}>MICHAEL</span>
+            ASSAF <span style={{ color: '#e5484d' }}>MICHAEL</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: '#888' }}>ניהול קריירה</p>
         </div>
@@ -51,7 +51,7 @@ export default function LoginPage() {
               placeholder="your@email.com"
               className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2"
               style={{
-                borderColor: '#e5e5e0',
+                borderColor: '#e5e5ea',
                 direction: 'ltr',
                 textAlign: 'left',
               }}
@@ -68,7 +68,7 @@ export default function LoginPage() {
               placeholder="••••••••"
               className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2"
               style={{
-                borderColor: '#e5e5e0',
+                borderColor: '#e5e5ea',
                 direction: 'ltr',
                 textAlign: 'left',
               }}
@@ -76,14 +76,14 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-center" style={{ color: '#e24b4a' }}>{error}</p>
+            <p className="text-sm text-center" style={{ color: '#e5484d' }}>{error}</p>
           )}
 
           <button
             type="submit"
             disabled={loading}
             className="w-full py-2.5 rounded-lg text-white font-medium text-sm mt-1 transition-opacity disabled:opacity-60"
-            style={{ background: '#e24b4a' }}
+            style={{ background: '#e5484d' }}
           >
             {loading ? 'מתחבר...' : 'כניסה'}
           </button>
