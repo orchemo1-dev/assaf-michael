@@ -1,10 +1,13 @@
-import TopBar from '@/components/ui/TopBar'
+import TabBar from '@/components/ui/TabBar'
+import PageFrame from '@/components/ui/PageFrame'
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen" style={{ background: '#f7f7f5' }}>
-      <TopBar />
-      <main className="max-w-screen-xl mx-auto px-3 py-4 md:px-6 md:py-6">{children}</main>
+    <div className="min-h-screen" style={{ background: 'var(--bg-page)' }}>
+      <main className="max-w-xl mx-auto" style={{ paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
+        <PageFrame>{children}</PageFrame>
+      </main>
+      <TabBar />
     </div>
   )
 }
