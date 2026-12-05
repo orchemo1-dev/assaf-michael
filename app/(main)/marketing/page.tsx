@@ -3,29 +3,26 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { MarketingItem } from '@/lib/types'
-import {
-  Plus, X, Link, Bulb, Photo,
-  Bookmark, ExternalLink, Star, Pencil,
-} from 'tabler-icons-react'
+import BottomSheet from '@/components/ui/BottomSheet'
+import { Chips, Seg, Header } from '@/components/ui/ios'
+import { Link, Bulb, Photo, Bookmark, Star, ExternalLink } from 'tabler-icons-react'
 
 const TYPES = [
-  { value: 'all',        label: 'הכל' },
-  { value: 'reference',  label: 'רפרנסים' },
-  { value: 'idea',       label: 'רעיונות' },
-  { value: 'link',       label: 'קישורים' },
-  { value: 'photo',      label: 'תמונות' },
-  { value: 'my_content', label: 'תוכן שלי' },
+  { value: 'reference',  label: 'רפרנסים', one: 'רפרנס' },
+  { value: 'idea',       label: 'רעיונות', one: 'רעיון' },
+  { value: 'link',       label: 'קישורים', one: 'קישור' },
+  { value: 'photo',      label: 'תמונות', one: 'תמונה' },
+  { value: 'my_content', label: 'תוכן שלי', one: 'תוכן שלי' },
 ]
-
-const TYPE_META: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
-  reference:  { icon: Bookmark,  color: '#534ab7', bg: '#eeedfe' },
-  idea:       { icon: Bulb,      color: '#ba7517', bg: '#fef3c7' },
-  link:       { icon: Link,      color: '#0284c7', bg: '#e0f2fe' },
-  photo:      { icon: Photo,     color: '#639922', bg: '#f0fdf4' },
-  my_content: { icon: Star,      color: '#e5484d', bg: '#fde8e8' },
+const META: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
+  reference:  { icon: Bookmark, color: '#4440a8', bg: '#ecebfd' },
+  idea:       { icon: Bulb,     color: '#9a5a00', bg: '#fff1dc' },
+  link:       { icon: Link,     color: '#0369a1', bg: '#e0f2fe' },
+  photo:      { icon: Photo,    color: '#1d7a3a', bg: '#e3f6e8' },
+  my_content: { icon: Star,     color: '#b42318', bg: '#fde8e8' },
 }
-
 const EMPTY_FORM = { type: 'reference', title: '', description: '', url: '' }
+const host = (u?: string) => { try { return u ? new URL(u).hostname.replace('www.', '') : '' } catch { return u ?? '' } }
 
 export default function MarketingPage() {
   const [items, setItems] = useState<MarketingItem[]>([])
@@ -36,181 +33,68 @@ export default function MarketingPage() {
   const [saving, setSaving] = useState(false)
 
   const load = async () => {
-    const sb = createClient()
-    const { data } = await sb.from('marketing').select('*').order('created_at', { ascending: false })
-    setItems(data ?? [])
+    const { data } = await createClient().from('marketing').select('*').order('created_at', { ascending: false })
+    setItems((data ?? []) as MarketingItem[])
   }
-
   useEffect(() => { load() }, [])
 
-  const openAdd = () => {
-    setEditItem(null)
-    setForm({ ...EMPTY_FORM })
-    setShowForm(true)
-  }
-
-  const openEdit = (item: MarketingItem) => {
-    setEditItem(item)
-    setForm({ type: item.type, title: item.title, description: item.description ?? '', url: item.url ?? '' })
-    setShowForm(true)
-  }
-
-  const handleSave = async () => {
+  const openAdd = () => { setEditItem(null); setForm({ ...EMPTY_FORM, type: filter === 'all' ? 'reference' : filter }); setShowForm(true) }
+  const openEdit = (i: MarketingItem) => { setEditItem(i); setForm({ type: i.type, title: i.title, description: i.description ?? '', url: i.url ?? '' }); setShowForm(true) }
+  const save = async () => {
     setSaving(true)
     const sb = createClient()
-    if (editItem) {
-      await sb.from('marketing').update({ type: form.type, title: form.title, description: form.description, url: form.url }).eq('id', editItem.id)
-    } else {
-      const { data: { user } } = await sb.auth.getUser()
-      await sb.from('marketing').insert({ ...form, created_by: user?.id })
-    }
-    setSaving(false)
-    setShowForm(false)
-    setForm({ ...EMPTY_FORM })
-    load()
+    if (editItem) await sb.from('marketing').update(form).eq('id', editItem.id)
+    else { const { data: { user } } = await sb.auth.getUser(); await sb.from('marketing').insert({ ...form, created_by: user?.id }) }
+    setSaving(false); setShowForm(false); load()
+  }
+  const remove = async () => {
+    if (!editItem || !confirm('למחוק?')) return
+    await createClient().from('marketing').delete().eq('id', editItem.id)
+    setShowForm(false); load()
   }
 
-  const handleDelete = async (id: string) => {
-    const sb = createClient()
-    await sb.from('marketing').delete().eq('id', id)
-    load()
-  }
-
-  const filtered = filter === 'all' ? items : items.filter(i => i.type === filter)
+  const list = filter === 'all' ? items : items.filter(i => i.type === filter)
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="ios-large">מרקטינג</h2>
-        <button
-          onClick={openAdd}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-medium"
-          style={{ background: '#e5484d' }}
-        >
-          <Plus size={16} />
-          הוסף פריט
-        </button>
-      </div>
+      <Header title="מרקטינג" onAdd={openAdd} />
+      <Chips items={[{ value: 'all', label: 'הכל' }, ...TYPES.map(t => ({ value: t.value, label: t.label }))]} value={filter} onChange={setFilter} />
 
-      {/* Filter chips */}
-      <div className="flex gap-2 mb-6 flex-wrap">
-        {TYPES.map(t => (
-          <button
-            key={t.value}
-            onClick={() => setFilter(t.value)}
-            className="px-3 py-1 rounded-full text-sm font-medium border transition-colors"
-            style={{
-              background: filter === t.value ? '#111' : 'white',
-              color: filter === t.value ? 'white' : '#555',
-              borderColor: filter === t.value ? '#111' : '#e5e5ea',
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {filtered.map(item => {
-          const meta = TYPE_META[item.type] ?? TYPE_META.reference
-          const Icon = meta.icon
+      {!list.length && <div className="ios-group mt-5"><button onClick={openAdd} className="ios-row" style={{ color: 'var(--text-secondary)', fontSize: 15 }}>עוד אין כאן כלום. <span style={{ color: 'var(--accent)' }}>הוספה</span></button></div>}
+      <div className="grid grid-cols-2 gap-2.5 mt-3">
+        {list.map(i => {
+          const m = META[i.type] ?? META.reference
+          const Icon = m.icon
+          const label = TYPES.find(t => t.value === i.type)?.one ?? ''
           return (
-            <div
-              key={item.id}
-              className="rounded-xl p-4 flex flex-col gap-2"
-              style={{ background: 'white', border: '0.5px solid #e5e5ea' }}
-            >
-              <div className="flex items-start justify-between">
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: meta.bg, color: meta.color }}
-                >
-                  <Icon size={16} />
-                </div>
-                <div className="flex items-center gap-1">
-                  <button onClick={() => openEdit(item)} className="p-1 hover:bg-gray-100 rounded" style={{ color: '#ccc' }}>
-                    <Pencil size={14} />
-                  </button>
-                  <button onClick={() => handleDelete(item.id)} className="p-1 hover:bg-gray-100 rounded" style={{ color: '#ccc' }}>
-                    <X size={14} />
-                  </button>
-                </div>
+            <div key={i.id} role="button" tabIndex={0} onClick={() => openEdit(i)} className="text-right flex flex-col"
+              style={{ background: 'var(--bg-card)', borderRadius: 16, padding: 12, cursor: 'pointer', minWidth: 0 }}>
+              <div className="flex items-center justify-between">
+                <span className="grid place-items-center" style={{ width: 32, height: 32, borderRadius: 9, background: m.bg, color: m.color }}><Icon size={17} /></span>
+                {i.url && <a href={i.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} aria-label="פתיחת הקישור" style={{ color: 'var(--accent)' }}><ExternalLink size={18} /></a>}
               </div>
-
-              <div>
-                <p className="font-semibold text-sm leading-snug">{item.title}</p>
-                {item.description && (
-                  <p className="text-xs mt-1 leading-relaxed" style={{ color: '#888' }}>{item.description}</p>
-                )}
-              </div>
-
-              {item.url && (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-xs mt-auto"
-                  style={{ color: '#0284c7' }}
-                >
-                  <ExternalLink size={12} />
-                  פתח קישור
-                </a>
-              )}
-
-              <p className="text-[10px]" style={{ color: '#bbb' }}>
-                {new Date(item.created_at ?? '').toLocaleDateString('he-IL')}
-              </p>
+              <div dir="auto" style={{ fontSize: 15, fontWeight: 600, marginTop: 8, textAlign: 'right', overflowWrap: 'anywhere' }}>{i.title}</div>
+              {i.description && <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{i.description}</div>}
+              {i.url && !i.description && <div dir="ltr" style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2, textAlign: 'right' }}>{host(i.url)}</div>}
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 'auto', paddingTop: 8 }}>{label}</div>
             </div>
           )
         })}
-
-        {filtered.length === 0 && (
-          <div className="col-span-full text-center py-16" style={{ color: '#aaa' }}>
-            אין פריטים עדיין
-          </div>
-        )}
       </div>
 
-      {/* Add form modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
-          <div className="w-full max-w-md rounded-2xl p-6" style={{ background: 'white', border: '0.5px solid #e5e5ea' }}>
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold">{editItem ? 'עריכת פריט' : 'הוספת פריט מרקטינג'}</h3>
-              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
-            </div>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium" style={{ color: '#444' }}>סוג</label>
-                <select className={inp} value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
-                  {TYPES.filter(t => t.value !== 'all').map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                </select>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium" style={{ color: '#444' }}>כותרת</label>
-                <input className={inp} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium" style={{ color: '#444' }}>תיאור</label>
-                <textarea className={inp} rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium" style={{ color: '#444' }}>קישור URL</label>
-                <input className={inp} value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))} style={{ direction: 'ltr' }} placeholder="https://" />
-              </div>
-              <div className="flex gap-3 pt-2">
-                <button onClick={handleSave} disabled={saving || !form.title} className="flex-1 py-2.5 rounded-lg text-white font-medium text-sm disabled:opacity-60" style={{ background: '#e5484d' }}>
-                  {saving ? 'שומר...' : 'שמור'}
-                </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-lg border text-sm" style={{ borderColor: '#e5e5ea', color: '#666' }}>ביטול</button>
-              </div>
-            </div>
+        <BottomSheet grouped closeLabel="ביטול" onClose={() => setShowForm(false)} title={editItem ? 'עריכה' : 'חדש במרקטינג'}
+          action={{ label: saving ? 'שומר…' : 'שמירה', bold: true, onClick: save, disabled: saving || !form.title }}>
+          <div className="mx-4 mt-2"><Seg items={TYPES.map(t => ({ value: t.value, label: t.one }))} value={form.type} onChange={v => setForm(f => ({ ...f, type: v }))} /></div>
+          <div className="ios-group mx-4 mt-4">
+            <label className="ios-field full"><input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="כותרת" /></label>
+            <label className="ios-field full"><textarea rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="תיאור" /></label>
+            <label className="ios-field full"><input value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))} placeholder="קישור (https://…)" dir="ltr" inputMode="url" style={{ textAlign: 'right' }} /></label>
           </div>
-        </div>
+          {editItem?.url && <div className="ios-group mx-4 mt-6"><a href={editItem.url} target="_blank" rel="noreferrer" className="ios-row justify-center" style={{ color: 'var(--accent)' }}>פתיחת הקישור</a></div>}
+          {editItem && <div className="ios-group mx-4 mt-3"><button onClick={remove} className="ios-row justify-center" style={{ color: 'var(--accent)' }}>מחיקה</button></div>}
+        </BottomSheet>
       )}
     </div>
   )
 }
-
-const inp = 'w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-1 focus:ring-[#e5484d]'
