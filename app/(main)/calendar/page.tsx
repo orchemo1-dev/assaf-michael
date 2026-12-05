@@ -264,7 +264,7 @@ export default function CalendarPage() {
         <div className="grid grid-cols-7 text-center">
           {DAYS_HE.map(d => <span key={d} style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, paddingBottom: 4 }}>{d}</span>)}
         </div>
-        <div className="grid grid-cols-7 text-center">
+        <div className="grid text-center" style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', rowGap: 2 }}>
           {Array.from({ length: firstDay }, (_, i) => <span key={'e' + i} />)}
           {Array.from({ length: daysInMonth }, (_, i) => {
             const d = dayStr(i + 1)
@@ -272,16 +272,21 @@ export default function CalendarPage() {
             const isSel = d === sel, isToday = d === today
             return (
               <button key={d} onClick={() => setSel(d)} aria-label={fmtLong(d)} aria-pressed={isSel}
-                className="flex flex-col items-center justify-center gap-[3px]" style={{ height: 46 }}>
-                <span className="grid place-items-center rounded-full" style={{
-                  width: 32, height: 32, fontSize: 17,
+                className="flex flex-col items-center justify-start gap-[2px] min-w-0"
+                style={{ minHeight: 66, padding: '2px 1px 4px', borderTop: '0.5px solid var(--sep)' }}>
+                <span className="grid place-items-center rounded-full shrink-0" style={{
+                  width: 28, height: 28, fontSize: 16,
                   background: isSel ? 'var(--accent)' : 'transparent',
                   color: isSel ? '#fff' : isToday ? 'var(--accent)' : 'inherit',
                   fontWeight: isSel || isToday ? 700 : 400,
                 }}>{i + 1}</span>
-                <span className="flex gap-[3px]" style={{ height: 5 }}>
-                  {evs.slice(0, 3).map(e => <i key={e.id} style={{ width: 5, height: 5, borderRadius: '50%', background: EVENT_COLORS[e.type as EventType] }} />)}
-                </span>
+                {evs.slice(0, 2).map(e => (
+                  <span key={e.id} dir="auto" className="block w-full overflow-hidden whitespace-nowrap"
+                    onClick={ev => { ev.stopPropagation(); setSel(d); setSelected(e) }}
+                    style={{ fontSize: 10, lineHeight: '14px', fontWeight: 600, color: '#fff', borderRadius: 4, padding: '0 3px',
+                      background: EVENT_COLORS[e.type as EventType] }}>{e.title}</span>
+                ))}
+                {evs.length > 2 && <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>+{evs.length - 2}</span>}
               </button>
             )
           })}
