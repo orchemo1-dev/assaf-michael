@@ -12,10 +12,10 @@ const DAYS_HE   = ['א','ב','ג','ד','ה','ו','ש']
 const DAY_NAMES = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת']
 
 const EVENT_COLORS: Record<EventType, string> = {
-  gig: '#e5484d', studio: '#30b158', meeting: '#5856d6', other: '#f29a0a',
+  gig: '#e5484d', release: '#0a84ff', studio: '#30b158', meeting: '#5856d6', other: '#f29a0a',
 }
 const EVENT_LABELS: Record<EventType, string> = {
-  gig: 'הופעה', studio: 'אולפן', meeting: 'פגישה', other: 'אחר',
+  gig: 'הופעה', release: 'ריליס', studio: 'אולפן', meeting: 'פגישה', other: 'אחר',
 }
 const PAY: Record<PaymentStatus, { label: string; bg: string; fg: string }> = {
   closing: { label: 'בסגירה',  bg: 'var(--status-closing-bg)', fg: 'var(--status-closing-text)' },
