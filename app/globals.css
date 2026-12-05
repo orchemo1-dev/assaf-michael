@@ -28,7 +28,7 @@
   --status-closing-text: #4440a8;
 }
 
-html { direction: rtl; -webkit-text-size-adjust: 100%; }
+html { direction: rtl; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Hebrew', var(--font-heebo), system-ui, sans-serif;
@@ -66,3 +66,5 @@ bdi.nw { white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .ios-large { font-size: 34px !important; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15; }
+/* iOS zooms into any field smaller than 16px when it gets focus */
+@media (max-width: 900px) { input, select, textarea { font-size: 16px !important; } }
