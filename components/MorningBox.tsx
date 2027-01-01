@@ -18,6 +18,7 @@ type MorningFields = {
   price_original?: number | null
 }
 export type MEvent = Event & MorningFields
+type BankClient = { id: string; name: string; aliases?: string | null; legal_name?: string | null; tax_id?: string | null; address?: string | null; city?: string | null; phone?: string | null }
 
 const DOC_T: Record<number, string> = { 300: 'חשבון עסקה', 400: 'קבלה' }
 const PAY_T: Record<string, string> = { '4': 'העברה בנקאית', '1': 'מזומן', '10': 'אפליקציית תשלום (ביט/פייבוקס)', '2': "צ'ק" }
@@ -61,14 +62,16 @@ const lab: React.CSSProperties = { fontSize: 12, color: 'var(--text-secondary)',
 const btn = (primary: boolean): React.CSSProperties => ({ padding: '8px 14px', borderRadius: 99, fontSize: 13, fontWeight: 600, background: primary ? 'var(--accent)' : 'var(--accent-soft)', color: primary ? '#fff' : 'var(--accent)', border: 'none' })
 
 export default function MorningBox({ g, onDone }: { g: MEvent; onDone: () => void }) {
-  const has = !!g.morning_doc_id
-  const canReceipt = has && g.morning_doc_type === 300 && g.payment_status !== 'done'
+  const has = !!g.morning_doc_id || g.morning_doc_type === 400
+  const canReceipt = !!g.morning_doc_id && g.morning_doc_type === 300 && g.payment_status !== 'done'
   const [open, setOpen] = useState(false)
+  const [bank, setBank] = useState<BankClient[]>([])
+  const [bankId, setBankId] = useState('')
   const [busy, setBusy] = useState('')
   const [pdf, setPdf] = useState<string | null>(null)
   const d = `${g.date.slice(8, 10)}.${g.date.slice(5, 7)}.${g.date.slice(0, 4)}`
   const [f, setF] = useState({
-    type: canReceipt ? '400' : '300',
+    type: '400',
     client: g.contact_name || g.title || '',
     description: `הופעה – ${g.title || ''} – ${d}`,
     amount: String(g.price_original ?? g.price ?? ''),
@@ -76,8 +79,26 @@ export default function MorningBox({ g, onDone }: { g: MEvent; onDone: () => voi
     payType: '4',
     payDate: new Date().toISOString().slice(0, 10),
   })
+  const pickBank = (id: string) => {
+    setBankId(id)
+    const c = bank.find(x => x.id === id)
+    if (c) setF(prev => ({ ...prev, client: c.legal_name || c.name }))
+  }
+  const openForm = async () => {
+    setOpen(true)
+    const { data } = await createClient().from('billing_clients').select('*').order('name')
+    const list = (data ?? []) as BankClient[]
+    setBank(list)
+    const hay = [g.title, g.location, g.contact_name].join(' ').toLowerCase()
+    const auto = list.find(c => [c.name, ...String(c.aliases || '').split(',')].map(x => x.trim().toLowerCase()).filter(x => x.length > 1).some(x => hay.includes(x)))
+    if (auto) { setBankId(auto.id); setF(prev => ({ ...prev, client: auto.legal_name || auto.name })) }
+  }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value })
-  const doc = () => ({ ...f, type: Number(f.type), amount: Number(f.amount), ...(f.type === '400' && canReceipt ? { linkedId: g.morning_doc_id } : {}) })
+  const doc = () => {
+    const c = bank.find(x => x.id === bankId)
+    return { ...f, type: 400, amount: Number(f.amount), ...(canReceipt ? { linkedId: g.morning_doc_id } : {}),
+      ...(c ? { taxId: c.tax_id || '', address: c.address || '', city: c.city || '', phone: c.phone || '' } : {}) }
+  }
 
   const preview = async () => {
     setBusy('preview')
@@ -92,7 +113,7 @@ export default function MorningBox({ g, onDone }: { g: MEvent; onDone: () => voi
   const issue = async () => {
     const t = Number(f.type)
     const money = (CUR[f.currency] || f.currency) + Number(f.amount).toLocaleString('he-IL')
-    const msg = `${DOC_T[t]} סופי\nלקוח: ${f.client}\nתיאור: ${f.description}\nסכום: ${money}${t === 400 ? `\nתשלום: ${PAY_T[f.payType]} · ${f.payDate}` : ''}\n\nמסמך סופי אי אפשר למחוק, רק לבטל במסמך זיכוי. להפיק?`
+    const msg = `קבלה\nלקוח: ${f.client}\nתיאור: ${f.description}\nסכום: ${money}${t === 400 ? `\nתשלום: ${PAY_T[f.payType]} · ${f.payDate}` : ''}\n\nקבלה אי אפשר למחוק אחרי שיצאה. להוציא?`
     if (!confirm(msg)) return
     setBusy('issue')
     try {
@@ -110,18 +131,19 @@ export default function MorningBox({ g, onDone }: { g: MEvent; onDone: () => voi
     <div className="py-2.5" style={{ borderTop: '0.5px solid var(--sep)' }}>
       {has && (
         <div className="flex items-center justify-between gap-2" style={{ fontSize: 14, marginBottom: canReceipt ? 8 : 0 }}>
-          <span>🧾 {DOC_T[g.morning_doc_type ?? 0] || 'מסמך'} מס׳ {g.morning_doc_number}{g.payment_status === 'done' ? ' · ✅ שולם' : ' · פתוח'}</span>
+          <span>🧾 {g.morning_doc_number === 'ידני' ? 'קבלה יצאה (ידנית)' : `${DOC_T[g.morning_doc_type ?? 0] || 'מסמך'} מס׳ ${g.morning_doc_number}`}{g.payment_status === 'done' ? ' · ✅ שולם' : ''}</span>
           {g.morning_doc_url && <a href={g.morning_doc_url} target="_blank" rel="noreferrer" style={btn(false)}>PDF</a>}
         </div>
       )}
       {(!has || canReceipt) && !open && (
-        <button onClick={() => setOpen(true)} style={btn(false)}>🧾 {canReceipt ? 'הפק קבלה במורנינג' : 'הפק מסמך במורנינג'}</button>
+        <button onClick={openForm} style={btn(false)}>🧾 הוצא קבלה</button>
       )}
       {open && (
         <div className="grid gap-2.5" style={{ gridTemplateColumns: '1fr 1fr', marginTop: 4 }}>
-          <label><span style={lab}>סוג מסמך</span>
-            <select value={f.type} onChange={set('type')} style={inp}>
-              {canReceipt ? <option value="400">קבלה (על חשבון העסקה)</option> : (<><option value="300">חשבון עסקה (לפני תשלום)</option><option value="400">קבלה (כבר שולם)</option></>)}
+          <label><span style={lab}>מבנק הלקוחות</span>
+            <select value={bankId} onChange={e => pickBank(e.target.value)} style={inp}>
+              <option value="">— לקוח חדש —</option>
+              {bank.map(c => <option key={c.id} value={c.id}>{c.name}{c.legal_name && c.legal_name !== c.name ? ' · ' + c.legal_name : ''}</option>)}
             </select></label>
           <label><span style={lab}>שם הלקוח</span><input value={f.client} onChange={set('client')} style={inp} /></label>
           <label style={{ gridColumn: '1 / -1' }}><span style={lab}>תיאור</span><input value={f.description} onChange={set('description')} style={inp} /></label>
@@ -135,7 +157,7 @@ export default function MorningBox({ g, onDone }: { g: MEvent; onDone: () => voi
           </>)}
           <div className="flex gap-2 flex-wrap" style={{ gridColumn: '1 / -1' }}>
             <button onClick={preview} disabled={!!busy} style={btn(false)}>{busy === 'preview' ? 'טוען…' : '👁 תצוגה מקדימה'}</button>
-            <button onClick={issue} disabled={!!busy || !f.client || !(Number(f.amount) > 0)} style={btn(true)}>{busy === 'issue' ? 'מפיק…' : 'הפק מסמך סופי'}</button>
+            <button onClick={issue} disabled={!!busy || !f.client || !(Number(f.amount) > 0)} style={btn(true)}>{busy === 'issue' ? 'מוציא…' : 'הוצא קבלה'}</button>
             <button onClick={() => { setOpen(false); setPdf(null) }} style={{ ...btn(false), background: 'transparent' }}>ביטול</button>
           </div>
           {pdf && <iframe src={pdf} title="תצוגה מקדימה" style={{ gridColumn: '1 / -1', width: '100%', height: '60vh', border: '0.5px solid var(--sep)', borderRadius: 10 }} />}
