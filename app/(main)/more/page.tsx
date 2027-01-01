@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import LargeTitle from '@/components/ui/LargeTitle'
+import PushRow from '@/components/PushRow'
 import { Microphone2, Speakerphone, Users, History, ChevronLeft, CalendarPlus } from 'tabler-icons-react'
 
 const ITEMS = [
@@ -53,6 +54,7 @@ export default function MorePage() {
       </div>
 
       <div className="ios-group mx-4 mt-4">
+        <PushRow />
         <button onClick={openCal} className="ios-row w-full text-right">
           <span className="grid place-items-center shrink-0" style={{ width: 30, height: 30, borderRadius: 8, background: '#a855f7', color: '#fff' }}>
             <CalendarPlus size={18} />
