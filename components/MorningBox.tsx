@@ -119,7 +119,6 @@ export default function MorningBox({ g, onDone }: { g: MEvent; onDone: () => voi
     try {
       const r = await callMorning('issue', { doc: doc() })
       const p: Record<string, unknown> = { morning_doc_id: r.id, morning_doc_type: t, morning_doc_number: r.number, morning_doc_url: r.url, morning_doc_status: t === 400 ? 1 : 0 }
-      if (t === 400) p.payment_status = 'done'
       await createClient().from('events').update(p).eq('id', g.id)
       alert(`✅ ${DOC_T[t]} מס׳ ${r.number} הופק`)
       setOpen(false); setPdf(null); onDone()

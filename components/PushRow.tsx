@@ -18,13 +18,13 @@ export default function PushRow() {
 
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) { setState('off'); return }
-    navigator.serviceWorker.register('/sw.js').then(r => r.pushManager.getSubscription()).then(s => setState(s ? 'on' : 'off')).catch(() => setState('off'))
+    navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(r => r.pushManager.getSubscription()).then(s => setState(s ? 'on' : 'off')).catch(() => setState('off'))
   }, [])
 
   const enable = async () => {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
       alert(ios && !standalone
         ? 'באייפון ההתראות עובדות רק כשהאפליקציה במסך הבית:\n\n1. בספארי לוחצים על כפתור השיתוף\n2. "הוספה למסך הבית"\n3. פותחים מהאייקון החדש ולוחצים שוב כאן'
         : 'הדפדפן הזה לא תומך בהתראות.')
@@ -32,9 +32,10 @@ export default function PushRow() {
     }
     setState('busy')
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js')
-      const perm = await Notification.requestPermission()
+      const perm = await Notification.requestPermission() // first, right on the tap
       if (perm !== 'granted') { alert('ההתראות חסומות. אפשר לאשר אותן בהגדרות של הטלפון.'); setState('off'); return }
+      await navigator.serviceWorker.register('/sw.js')
+      const reg = await navigator.serviceWorker.ready // wait until the worker is active
       const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) }))
       const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } }
       const sb = createClient()
